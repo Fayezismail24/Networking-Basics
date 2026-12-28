@@ -61,7 +61,7 @@ nslookup nas.lan 192.168.10.1
 
 - **Turning on `allow-remote-requests` without blocking port 53 on the WAN.** This is the most dangerous mistake on this page.
 - **Blocking only UDP.** DNS also uses TCP, so you need both rules.
-- **Trusting a static entry to block a website.** A device that uses `8.8.8.8` directly skips your router. To stop that, see redirect in the NAT notes.
+- **Trusting a static entry to block a website.** A device that uses `8.8.8.8` directly skips your router. To stop that, see `redirect` in [NAT](../5-firewall/nat.md).
 - **Testing too soon after a change.** Old answers stay in the cache. Clear the router with `/ip dns cache flush`, and Windows with `ipconfig /flushdns`.
 
 Manual: [DNS](https://manual.mikrotik.com/docs/network-management/dns/)
