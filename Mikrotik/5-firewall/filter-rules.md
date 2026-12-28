@@ -73,6 +73,16 @@ The router looks up the name and keeps the IPs in the list.
 /ip firewall filter add chain=forward src-address-list=Finance dst-address-list=Facebook action=drop comment="No Facebook for Finance"
 ```
 
+### Block at certain times
+
+The days go **inside** `time=`. This blocks Finance from the internet on weekends:
+
+```routeros
+/ip firewall filter add chain=forward src-address-list=Finance out-interface-list=WAN time=0s-1d,sat,sun action=drop comment="No internet on weekends"
+```
+
+Check `/system clock print` first. With a wrong clock, the rule works on the wrong day.
+
 ### Lab: drop or reject?
 
 Block ping from one PC, then change the action and compare.
@@ -110,6 +120,7 @@ With `reject`, it gets an answer straight away:
 - **Typing an IP address in the address *list* field.** That field takes a list name. For one IP, use Src. Address or Dst. Address.
 - **Blocking a website in DNS and in the firewall together.** A static DNS entry of `127.0.0.1` fills the address list with `127.0.0.1`, so the firewall rule blocks nothing.
 - **Expecting a website block to be perfect.** Big sites use many names and IPs, and a VPN goes around it.
+- **Writing `days=sat,sun`.** That setting doesn't exist. Use `time=0s-1d,sat,sun`.
 - **Adding a new rule at the bottom.** It goes under your drop rules. Drag it up in WinBox, or use `place-before`.
 
 Manual: [Filter](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/filter/) · [Address lists](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/address-lists/) · [Services](https://manual.mikrotik.com/docs/cli-reference/ip/service/)
