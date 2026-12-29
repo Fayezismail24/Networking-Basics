@@ -76,7 +76,3 @@ Something is broken:
 - [ ] [Routing table and its flags](4-routing/static-routes.md#how-to-check)
 - [ ] [Connection tracking](5-firewall/chains-states.md)
 - [ ] [Netinstall](1-system/reset-netinstall.md)
-
-## Old notes
-
-The first version of these notes is still in the `MTCNA` and `MTCRE` folders. Some of it is wrong. Use the pages above.
