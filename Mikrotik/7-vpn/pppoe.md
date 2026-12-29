@@ -11,6 +11,21 @@ PPPoE makes customers log in with a username and password before they get intern
 
 PPPoE works only on the same local network (Layer 2). It is **not a VPN** and does not protect traffic.
 
+### How a client finds the server
+
+This happens before the username and password are checked:
+
+| Step | Packet | Who sends it | Meaning |
+| --- | --- | --- | --- |
+| 1 | PADI | Client, to everyone | Is there a PPPoE server here? |
+| 2 | PADO | Server | Yes, here I am |
+| 3 | PADR | Client | I want to connect to you |
+| 4 | PADS | Server | OK, this is your session number |
+
+Then PPP checks the username and password and gives the address. A **PADT** packet from either side ends the session.
+
+This helps you find a fault. If the client's `scan` shows no server, the problem is in steps 1 and 2: cable, port or VLAN. If it shows the server but the login fails, look at the username and password.
+
 ## Commands
 
 Customers are connected to `ether3`. The provider router already has internet and [NAT](../5-firewall/nat.md) on the `WAN` list.

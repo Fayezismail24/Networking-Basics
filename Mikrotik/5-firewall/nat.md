@@ -27,6 +27,8 @@ NAT is not a firewall. You still need [filter rules](chains-states.md).
 
 You only need this once. If you followed [Getting internet](../2-ip/internet-wan.md), you already have it.
 
+**Masquerade or `src-nat`?** When the WAN link goes down or its IP changes, masquerade removes all its connections from the router's list. That is what you want when the public IP changes. If your public IP is fixed, `src-nat` is the better choice.
+
 ### One device uses its own public IP
 
 `203.0.113.21` is an example. The rule must be **above** the masquerade rule.
@@ -81,6 +83,7 @@ The router must be allowed to answer: see [DNS](../2-ip/dns.md).
 - **Testing a port forward from inside the LAN.** It fails even when the rule is right, because the server answers the PC directly. The manual calls the fix "hairpin NAT".
 - **Forwarding Remote Desktop or a camera to the whole internet.** Limit it with `src-address-list`, or better, use a VPN.
 - **Changing a rule and seeing no difference.** Open connections keep the old NAT. Remove them or wait.
+- **Using masquerade with two internet lines and an unstable main line.** When the main line comes back, some connections can leave without NAT. The manual's fix is a blackhole route as a backup.
 - **Thinking `redirect` catches all DNS.** Browsers can use DNS over HTTPS, which looks like normal web traffic.
 
 Manual: [NAT](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/nat/)

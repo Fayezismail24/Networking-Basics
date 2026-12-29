@@ -47,7 +47,15 @@ On 2.4 GHz the channels overlap. Use only **1, 6 and 11**, which don't touch eac
 
 ![2.4 GHz channels and how they overlap](https://github.com/user-attachments/assets/04ba4c31-16d7-4943-adfd-f6e16e353e2e)
 
-On 5 GHz, the 20 MHz channels (36, 40, 44, 48 and up) don't overlap.
+On 5 GHz, the 20 MHz channels don't overlap:
+
+| Channels | Frequencies |
+| --- | --- |
+| 36, 40, 44, 48 | 5180, 5200, 5220, 5240 MHz |
+| 52, 56, 60, 64 | 5260, 5280, 5300, 5320 MHz |
+| 100, 104 and so on up to 140 | 5500, 5520 and so on up to 5700 MHz |
+
+MikroTik asks for the frequency, not the channel. To work it out on 5 GHz: **5000 + channel × 5**. Channel 36 is 5000 + 180 = 5180. Your country setting decides which ones you may use, and some must [check for radar](power-frequency.md) first.
 
 **Channel width:** wider is faster, but picks up more interference. Use 20 MHz on 2.4 GHz. On 5 GHz, 40 or 80 MHz is fine when the air is quiet.
 

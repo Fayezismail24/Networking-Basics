@@ -60,6 +60,25 @@ Pushes far-away devices to look for a closer access point:
 
 You need **both** rules. The first matches good signals, so the router keeps watching the device after it joins.
 
+### Allow a device only at certain times
+
+This laptop gets Wi-Fi from Monday to Friday, 09:00 to 17:00:
+
+```routeros
+/interface wireless access-list add interface=wlan1 mac-address=AA:BB:CC:DD:EE:03 time=9h-17h,mon,tue,wed,thu,fri comment="Work hours"
+/interface wireless access-list add interface=wlan1 mac-address=AA:BB:CC:DD:EE:03 authentication=no comment="Blocked at other times"
+```
+
+You need **both** rules. Outside those hours the first one doesn't match, and without the second the device can still join. Check `/system clock print` first.
+
+### Give one device its own password
+
+Everyone else keeps the normal password. If this device is lost, you change only this one.
+
+```routeros
+/interface wireless access-list add interface=wlan1 mac-address=AA:BB:CC:DD:EE:04 private-pre-shared-key=ChangeMe-67890 comment="Printer"
+```
+
 ### Guest Wi-Fi: devices can't see each other
 
 ```routeros
@@ -77,7 +96,29 @@ This only separates devices on the **same** Wi-Fi interface. To keep guests away
 
 Put your preferred access point at the top and the backup under it.
 
+To leave an access point when its signal gets weak, add a signal range to the rule:
+
+```routeros
+/interface wireless connect-list set [find mac-address=AA:BB:CC:DD:EE:02] signal-range=-70..120
+```
+
+Don't do this on a remote link with no backup. If the signal drops below `-70`, the station disconnects.
+
 ![Connect list rule in WinBox](https://github.com/user-attachments/assets/3abec09e-77b9-4247-846a-60bb54288e15)
+
+### Company login (WPA2 Enterprise)
+
+Each person logs in with their own username instead of one shared password. The access point doesn't check the login itself. It asks a **RADIUS** server, for example MikroTik User Manager.
+
+This is only the access point side. `192.168.10.5` is the RADIUS server:
+
+```routeros
+/radius add address=192.168.10.5 secret=ChangeMe-Radius1 service=wireless
+/interface wireless security-profiles add name=company mode=dynamic-keys authentication-types=wpa2-eap
+/interface wireless set wlan1 security-profile=company
+```
+
+The server also needs users and a certificate. The manual has the [full guide](https://manual.mikrotik.com/docs/wireless/user-guides/enterprise-wireless-security-user/).
 
 ## How to check
 
@@ -96,6 +137,7 @@ Put your preferred access point at the top and the backup under it.
 - **Ticking WPA and TKIP "for compatibility".** They are old and weak. Use WPA2 and AES.
 - **Setting an SSID in the connect list and seeing no effect.** It only works when the SSID on the interface itself is **empty**.
 - **Trusting a MAC address list as security.** A MAC address can be copied. It is an extra, not a replacement for the password.
+- **Changing the access list in working hours.** Everyone on that access point is disconnected for a moment and joins again.
 - **Phones that stop matching their rule.** Many phones use a random MAC address. Turn that off for this network.
 - **Turning off `default-authentication` on a remote link first.** You lose the link. Add the other side to the list before that.
 - **Using only the first signal rule.** With `default-authentication=yes`, weak devices still join.

@@ -18,7 +18,21 @@ RouterOS is installed from **packages** (`.npk` files). On v7, one main package 
 
 Common extra packages: `wireless` (older Wi-Fi), `wifi-qcom` (newer Wi-Fi), `user-manager`, `container`, `dude`, `zerotier`, `ups`, `gps`.
 
-On v6 it was different: `dhcp`, `ppp`, `routing`, `security`, `hotspot` and others were separate packages.
+On v6 it was different. These were separate packages:
+
+| v6 package | What it does |
+| --- | --- |
+| `system` | The basics: static routing, firewall, bridging |
+| `advanced-tools` | Netwatch, Wake-on-LAN |
+| `dhcp` | DHCP client and server |
+| `hotspot` | Login page for guests |
+| `ipv6` | IPv6 |
+| `ppp` | PPP, PPPoE, PPTP and L2TP, client and server |
+| `routing` | Dynamic routing: RIP, OSPF, BGP |
+| `security` | IPsec, SSH, secure WinBox |
+| `wireless` | Wi-Fi and CAPsMAN |
+
+(This table is from a course slide. The current manual describes only v7.)
 
 ## Commands
 

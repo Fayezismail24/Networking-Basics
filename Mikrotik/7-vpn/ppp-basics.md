@@ -19,7 +19,7 @@ You always build four parts, in this order:
 
 | Protocol | Port | Encrypted | Use it for |
 | --- | --- | --- | --- |
-| PPPoE | None, it works on the local network only | No | Internet providers and their customers |
+| PPPoE | None, it works on the local network only | Not by default | Internet providers and their customers |
 | SSTP | TCP 443 | Yes, but use a certificate | Networks that block other VPNs |
 | L2TP with IPsec | UDP 500, 4500, 1701 and ESP | Yes | Windows, phones, office to office |
 | L2TP alone | UDP 1701 | **No** | Avoid it over the internet |
@@ -27,6 +27,20 @@ You always build four parts, in this order:
 | WireGuard | One UDP port you choose | Yes | New VPNs. Fast and simple |
 
 WireGuard is built into v7, but it uses keys, not PPP users.
+
+### How the password is checked
+
+| Method | How it works | Use it? |
+| --- | --- | --- |
+| PAP | Sends the password as plain text | No |
+| CHAP | Proves the password without sending it | Better than PAP |
+| MSCHAPv2 | Microsoft's version of CHAP. MPPE encryption needs it | Yes, choose this one |
+
+**MPPE** is the encryption built into PPP. PPTP uses it, and it is weak today. You turn it on with `use-encryption=yes` in the profile, or use the built-in profile `default-encryption`. SSTP ignores this setting because it uses TLS.
+
+### PPTP and NAT
+
+PPTP sends its data over GRE, which has no port numbers, so NAT needs help to follow it. That is the **NAT helper** called `pptp`, in `/ip firewall service-port`. It matters only when PPTP goes through your router's NAT.
 
 ### Full tunnel or split tunnel?
 
@@ -59,6 +73,12 @@ Useful extras in the profile:
 
 `rate-limit` creates a simple queue, so [FastTrack](../6-qos/simple-queues.md) must be off.
 
+See the NAT helpers:
+
+```routeros
+/ip firewall service-port print
+```
+
 Next, turn on a server: [PPPoE](pppoe.md) or [SSTP](sstp.md).
 
 ## How to check
@@ -78,6 +98,7 @@ Next, turn on a server: [PPPoE](pppoe.md) or [SSTP](sstp.md).
 - **Putting `local-address` inside the pool range.** The router could give its own address to a user.
 - **Writing the server's name in `service=`.** It must be the type: `pppoe`, `sstp`, `l2tp`, `pptp`, `ovpn` or `any`.
 - **Looking for WinBox or Wi-Fi users in Secrets.** Secrets are only for PPP services. Router users are in `/user`.
+- **Using the `default` profile for PPTP or L2TP and thinking it is encrypted.** It isn't. Use IPsec with L2TP, and don't use PPTP.
 - **Changing a profile and seeing no difference.** The user has to disconnect and connect again.
 
-Manual: [PPP users and profiles](https://manual.mikrotik.com/docs/authentication-authorization-accounting/ppp-aaa/) · [L2TP and IPsec](https://manual.mikrotik.com/docs/virtual-private-networks/l2tp/) · [WireGuard](https://manual.mikrotik.com/docs/virtual-private-networks/wireguard/) · [PPTP](https://manual.mikrotik.com/docs/virtual-private-networks/pptp/)
+Manual: [PPP users and profiles](https://manual.mikrotik.com/docs/authentication-authorization-accounting/ppp-aaa/) · [L2TP and IPsec](https://manual.mikrotik.com/docs/virtual-private-networks/l2tp/) · [WireGuard](https://manual.mikrotik.com/docs/virtual-private-networks/wireguard/) · [PPTP](https://manual.mikrotik.com/docs/virtual-private-networks/pptp/) · [NAT helpers](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/nat/)

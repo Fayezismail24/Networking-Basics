@@ -43,6 +43,15 @@ Your devices also need to know the router is their DNS server. That is `dns-serv
 
 On v7, add `match-subdomain=yes` to include names such as `www.facebook.com`.
 
+### Send one domain to another DNS server
+
+Useful when a company has its own DNS server, for example behind a VPN. Only names under `office.lan` go there. Everything else uses the normal servers.
+
+```routeros
+# On v7
+/ip dns static add name=office.lan type=FWD forward-to=192.168.20.10 match-subdomain=yes
+```
+
 ## How to check
 
 ```routeros

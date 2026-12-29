@@ -83,6 +83,36 @@ The days go **inside** `time=`. This blocks Finance from the internet on weekend
 
 Check `/system clock print` first. With a wrong clock, the rule works on the wrong day.
 
+### Stop password guessing (brute force)
+
+A rule can **fill an address list by itself** and remove the address after a timeout. That is how you block someone who keeps trying SSH.
+
+**Do you need this?** With the basic firewall, SSH is already closed from the internet, so no. Keeping it closed and using a VPN is safer. Use these rules only if SSH must stay open.
+
+Each new connection moves the sender one list further. The fourth one puts it on the blacklist for a day:
+
+```routeros
+# Your own address first, so you never block yourself (203.0.113.7 is an example)
+/ip firewall address-list add list=Trusted address=203.0.113.7
+/ip firewall filter add chain=input protocol=tcp dst-port=22 src-address-list=Trusted action=accept comment="SSH trusted" place-before=[find comment="Drop the rest from WAN"]
+
+# The stages, last one first
+/ip firewall filter add chain=input in-interface-list=WAN protocol=tcp dst-port=22 connection-state=new src-address-list=ssh3 action=add-src-to-address-list address-list=ssh_blacklist address-list-timeout=1d comment="SSH 4th try" place-before=[find comment="Drop the rest from WAN"]
+/ip firewall filter add chain=input in-interface-list=WAN protocol=tcp dst-port=22 connection-state=new src-address-list=ssh2 action=add-src-to-address-list address-list=ssh3 address-list-timeout=1h comment="SSH 3rd try" place-before=[find comment="Drop the rest from WAN"]
+/ip firewall filter add chain=input in-interface-list=WAN protocol=tcp dst-port=22 connection-state=new src-address-list=ssh1 action=add-src-to-address-list address-list=ssh2 address-list-timeout=15m comment="SSH 2nd try" place-before=[find comment="Drop the rest from WAN"]
+/ip firewall filter add chain=input in-interface-list=WAN protocol=tcp dst-port=22 connection-state=new action=add-src-to-address-list address-list=ssh1 address-list-timeout=5m comment="SSH 1st try" place-before=[find comment="Drop the rest from WAN"]
+
+# Everyone who is not on the blacklist may try
+/ip firewall filter add chain=input in-interface-list=WAN protocol=tcp dst-port=22 src-address-list=!ssh_blacklist action=accept comment="SSH if not blacklisted" place-before=[find comment="Drop the rest from WAN"]
+```
+
+The rule "Drop the rest from WAN" then blocks the blacklist.
+
+- **Why last stage first?** Adding to a list doesn't stop the packet, it continues to the next rule. In the other order, one connection would go through all the stages at once.
+- **The rules count connections, not wrong passwords.** Four good logins block you too. That is why your own address comes first.
+- **They stop fast guessing only.** Someone who waits more than 5 minutes between tries is not caught.
+- Entries with a timeout show a `D` (dynamic). They go away when the time ends or the router reboots.
+
 ### Lab: drop or reject?
 
 Block ping from one PC, then change the action and compare.
@@ -121,6 +151,7 @@ With `reject`, it gets an answer straight away:
 - **Blocking a website in DNS and in the firewall together.** A static DNS entry of `127.0.0.1` fills the address list with `127.0.0.1`, so the firewall rule blocks nothing.
 - **Expecting a website block to be perfect.** Big sites use many names and IPs, and a VPN goes around it.
 - **Writing `days=sat,sun`.** That setting doesn't exist. Use `time=0s-1d,sat,sun`.
+- **Expecting a blacklisted address to be free after one day.** If it keeps trying, the day starts again. To unblock it now, remove it from all the `ssh` lists.
 - **Adding a new rule at the bottom.** It goes under your drop rules. Drag it up in WinBox, or use `place-before`.
 
-Manual: [Filter](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/filter/) · [Address lists](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/address-lists/) · [Services](https://manual.mikrotik.com/docs/cli-reference/ip/service/)
+Manual: [Filter](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/filter/) · [Address lists](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/address-lists/) · [Brute-force protection](https://manual.mikrotik.com/docs/firewall-and-quality-of-service/user-guides/bruteforce-prevention/) · [Services](https://manual.mikrotik.com/docs/cli-reference/ip/service/)

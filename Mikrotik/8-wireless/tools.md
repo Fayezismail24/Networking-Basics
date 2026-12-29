@@ -58,6 +58,16 @@ In WinBox: **Wireless > open the interface > Snooper > Start**.
 
 Choose the channel with the lowest use, but only from 1, 6 or 11 on 2.4 GHz.
 
+### Noise floor
+
+The noise floor is the background noise on the channel. **More negative is better.** About `-108` is quiet and `-85` is noisy (numbers from course notes).
+
+```routeros
+/interface wireless monitor wlan1 once
+```
+
+Look at the line `noise-floor`. What matters is the gap between signal and noise: a signal of `-60` with noise at `-107` gives 47 dB, which is good. The same `-60` with noise at `-80` gives only 20 dB. The snooper also shows the noise, in brackets in the Channel column (from course notes).
+
 ### WPS
 
 WPS lets a device join by pushing a button. You have **2 minutes**.

@@ -28,6 +28,8 @@ The firewall reads its rules **from top to bottom**. The first rule that matches
 
 The router remembers connections with **connection tracking**. NAT needs it too.
 
+It is on by default: the setting is `auto`, so tracking starts as soon as the router has a filter, mangle or NAT rule. Don't set it to `no`. NAT and the state rules on this page would stop working.
+
 ## Commands
 
 A basic firewall for an **empty** router. It needs the `WAN` list from [Getting internet](../2-ip/internet-wan.md).
@@ -56,6 +58,7 @@ The fourth rule also blocks DNS from the internet, so with this firewall you don
 ```routeros
 /ip firewall filter print stats
 /ip firewall connection print
+/ip firewall connection tracking print
 ```
 
 - The packet counters grow on the rules that match.
